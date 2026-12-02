@@ -12,4 +12,6 @@ public interface IChambreService {
     public Chambre modifyChambre(Chambre chambre);
 
     List<Chambre> findByNumeroChambreIn(List<Long> numChambre);
+    List<Chambre> getChambresParNomUniversite(String nomUniversite);
+
 }

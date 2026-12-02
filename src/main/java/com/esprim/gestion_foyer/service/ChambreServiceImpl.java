@@ -48,4 +48,9 @@ public class ChambreServiceImpl implements IChambreService {
     public List<Chambre> findByNumeroChambreIn(List<Long> numChambre) {
         return chambreRepository.findByNumeroChambreIn(numChambre);
     }
+
+    @Override
+    public List<Chambre> getChambresParNomUniversite(String nomUniversite) {
+        return chambreRepository.trouverChambreParNomUniversite(nomUniversite);
+    }
 }
