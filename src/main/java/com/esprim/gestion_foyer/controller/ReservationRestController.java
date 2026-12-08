@@ -49,4 +49,12 @@ public class ReservationRestController {
     public Reservation modifyReservation(@RequestBody Reservation reservation) {
         return reservationService.modifyReservation(reservation);
     }
+
+    @Operation(description = "ajouter une réservation pour un étudiant dans un bloc")
+    // http://localhost:8085/foyer/reservation/ajouter-reservation/1/12345678
+    @PostMapping("/ajouter-reservation/{idBloc}/{cin}")
+    public Reservation ajouterReservation(@PathVariable("idBloc") Long idBloc,
+                                          @PathVariable("cin") Long cin) {
+        return reservationService.ajouterReservation(idBloc, cin);
+    }
 }

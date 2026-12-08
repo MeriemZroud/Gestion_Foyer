@@ -1,9 +1,6 @@
 package com.esprim.gestion_foyer.service;
 
-import com.esprim.gestion_foyer.entities.Bloc;
-import com.esprim.gestion_foyer.entities.Chambre;
-import com.esprim.gestion_foyer.entities.Etudiant;
-import com.esprim.gestion_foyer.entities.Reservation;
+import com.esprim.gestion_foyer.entities.*;
 import com.esprim.gestion_foyer.repositories.BlocRepository;
 import com.esprim.gestion_foyer.repositories.EtudiantRepository;
 import com.esprim.gestion_foyer.repositories.ReservationRepository;
@@ -16,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static com.esprim.gestion_foyer.entities.TypeChambre.SIMPLE;
+import static com.esprim.gestion_foyer.entities.TypeChambre.TRIPLE;
 
 @Service
 public class ReservationServiceImpl implements IReservationService {
@@ -53,32 +51,59 @@ public class ReservationServiceImpl implements IReservationService {
 
     @Override
     @Transactional
-    public Reservation ajouterReservation(Long idBloc , Long cinEtudiant){
-
-        Bloc bloc = blocRepository.findById(idBloc).orElseThrow(() -> new IllegalArgumentException("Bloc introuvable :" + idBloc));
+    public Reservation ajouterReservation(Long idBloc, Long cinEtudiant) {
+        Bloc bloc = blocRepository.findById(idBloc)
+                .orElseThrow(() -> new IllegalArgumentException("Bloc introuvable : " + idBloc));
         Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant);
-        if (etudiant == null){
-            throw new IllegalStateException("etudiant introuvable : " + cinEtudiant);
+        if (etudiant == null) {
+            throw new IllegalStateException("Etudiant introuvable : " + cinEtudiant);
         }
-        //Anne universitaire courante : du 1ere septembre au 31 aout
-        final String anneeUniversitaire = calculerAnneUniversitaire(LocalDate.now());
+        String annee = calculerAnneeUniversitaire(LocalDate.now());
 
-        for(Chambre c : bloc.getChambres()){
-            for(Reservation r : c.getReservations()){
-                if(r.getEtudiants().contains(etudiant) && r.getAnneeUniversitaire().equals(anneeUniversitaire)){
-                    throw new RuntimeException("L'etudiant a deja une " + "reservation dans ce bloc a cette annee universitaire");
+        for (Chambre c : bloc.getChambres()) {
+            for (Reservation r : c.getReservations()) {
+                if (r.getAnneeUniversitaire().equals(annee) && r.getEtudiants().contains(etudiant)) {
+                    throw new IllegalStateException("L'etudiant a deja une reservation dans ce bloc cette annee");
                 }
             }
         }
 
+        Chambre chambre = bloc.getChambres().stream()
+                .filter(c -> nombreEtudiants(c, annee) < capacite(c.getTypeC()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Aucune chambre disponible dans ce bloc"));
 
+        // une reservation par chambre et par annee
+        String idReservation = annee + "-" + bloc.getNomBloc() + "-" + chambre.getNumeroChambre();
+        Reservation reservation = reservationRepository.findById(idReservation).orElse(null);
+
+        if (reservation == null) {
+            reservation = new Reservation(idReservation, annee, true, new ArrayList<>());
+            reservation = reservationRepository.save(reservation);
+            chambre.getReservations().add(reservation);
+        }
+        reservation.getEtudiants().add(etudiant);
+        return reservation;
     }
 
-    Chambre chambreDisponible = bloc.getChambres().stream().filter(c-> nbRepository)
+    private long nombreEtudiants(Chambre chambre, String annee) {
+        return chambre.getReservations().stream()
+                .filter(r -> r.getAnneeUniversitaire().equals(annee))
+                .mapToLong(r -> r.getEtudiants().size())
+                .sum();
+    }
 
-    private String calculerAnneUniversitaire(LocalDate date){
-        int debut =Chambre;
-        date.getMonthValue()  >= 9 ? date.getYear() : date.getYear() -1 ;
+    private int capacite(TypeChambre type) {
+        return switch (type) {
+            case SIMPLE -> 1;
+            case DOUBLE -> 2;
+            case TRIPLE -> 3;
+        };
+    }
+
+    // annee universitaire : du 1er septembre au 31 aout
+    private String calculerAnneeUniversitaire(LocalDate date) {
+        int debut = date.getMonthValue() >= 9 ? date.getYear() : date.getYear() - 1;
         return debut + "-" + (debut + 1);
     }
 }
