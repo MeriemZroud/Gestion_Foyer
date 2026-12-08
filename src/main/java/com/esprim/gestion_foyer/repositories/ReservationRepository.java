@@ -9,5 +9,7 @@ import java.util.List;
 
 @Repository
 public interface ReservationRepository extends JpaRepository<Reservation, String> {
+    List<Reservation> findByEstValideTrue();
+    List<Reservation> findByEtudiantsCin(long cin);
 
 }

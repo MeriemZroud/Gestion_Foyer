@@ -11,4 +11,6 @@ public interface EtudiantRepository extends JpaRepository<Etudiant, Long> {
    List<Etudiant> findByDateNaissanceBetween(Date startDate, Date endDate);
    List<Etudiant> findByEcole(String ecole);
 
+
+   Etudiant findByCin(long cin);
 }
