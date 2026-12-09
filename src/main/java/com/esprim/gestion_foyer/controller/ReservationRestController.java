@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import com.esprim.gestion_foyer.dto.ReservationResponseDto;
 @Tag(name = "Gestion Reservation")
 @RestController
 @RequestMapping("/reservation")
@@ -15,12 +16,12 @@ public class ReservationRestController {
     @Autowired
     private IReservationService reservationService;
 
-    @Operation(description = "récupérer toutes les réservations de la base de données")
+   // @Operation(description = "récupérer toutes les réservations de la base de données")
     // http://localhost:8085/foyer/reservation/retrieve-all-reservations
-    @GetMapping("/retrieve-all-reservations")
-    public List<Reservation> getReservations() {
-        return reservationService.retrieveAllReservations();
-    }
+    //@GetMapping("/retrieve-all-reservations")
+   // public List<Reservation> getReservations() {
+     //   return reservationService.retrieveAllReservations();
+    //}
 
     @Operation(description = "récupérer une réservation par son id")
     // http://localhost:8085/foyer/reservation/retrieve-reservation/2025-2026-B1-101
@@ -56,5 +57,11 @@ public class ReservationRestController {
     public Reservation ajouterReservation(@PathVariable("idBloc") Long idBloc,
                                           @PathVariable("cin") Long cin) {
         return reservationService.ajouterReservation(idBloc, cin);
+    }
+    @Operation(description = "récupérer les réservations d'un étudiant par son CIN")
+// http://localhost:8085/foyer/reservation/reservations/etudiant/12345678
+    @GetMapping("/reservations/etudiant/{cinEtudiant}")
+    public List<ReservationResponseDto> getReservationsByCin(@PathVariable("cinEtudiant") Long cinEtudiant) {
+        return reservationService.retrieveReservationsByCin(cinEtudiant);
     }
 }

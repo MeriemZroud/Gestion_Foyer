@@ -14,7 +14,9 @@ import java.util.List;
 
 import static com.esprim.gestion_foyer.entities.TypeChambre.SIMPLE;
 import static com.esprim.gestion_foyer.entities.TypeChambre.TRIPLE;
-
+import com.esprim.gestion_foyer.dto.ReservationResponseDto;
+import com.esprim.gestion_foyer.mapper.ReservationMapper;
+import com.esprim.gestion_foyer.repositories.ChambreRepository;
 @Service
 public class ReservationServiceImpl implements IReservationService {
     @Autowired
@@ -23,10 +25,14 @@ public class ReservationServiceImpl implements IReservationService {
     private BlocRepository blocRepository;
     @Autowired
     private EtudiantRepository etudiantRepository;
-    @Override
-    public List<Reservation> retrieveAllReservations() {
-        return reservationRepository.findAll();
-    }
+    @Autowired
+    private ChambreRepository chambreRepository;
+    @Autowired
+    private ReservationMapper reservationMapper;
+    //@Override
+    //public List<Reservation> retrieveAllReservations() {
+      //  return reservationRepository.findAll();
+    //}
 
     @Override
     public Reservation retrieveReservation(String reservationId) {
@@ -105,5 +111,25 @@ public class ReservationServiceImpl implements IReservationService {
     private String calculerAnneeUniversitaire(LocalDate date) {
         int debut = date.getMonthValue() >= 9 ? date.getYear() : date.getYear() - 1;
         return debut + "-" + (debut + 1);
+    }
+    @Override
+    @Transactional
+    public List<ReservationResponseDto> retrieveAllReservations() {
+        return reservationRepository.findAll().stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public List<ReservationResponseDto> retrieveReservationsByCin(Long cinEtudiant) {
+        return reservationRepository.findByEtudiantsCin(cinEtudiant).stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    private ReservationResponseDto toDto(Reservation r) {
+        Chambre chambre = chambreRepository.findByReservations_IdReservation(r.getIdReservation());
+        return reservationMapper.toDto(r, chambre);
     }
 }

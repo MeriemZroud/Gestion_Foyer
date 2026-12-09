@@ -23,7 +23,7 @@ public interface ChambreRepository extends JpaRepository<Chambre, Long> {
 
 
     @Query("SELECT c FROM Chambre c WHERE c.bloc.idBloc = :idBloc AND c.typeC = :typeC")
-    List<Chambre> getChambreParBlocEtType(@Param("idBloc") Long idBloc,
-                                          @Param("typeC") TypeChambre typeC);
+    List<Chambre> getChambreParBlocEtType(@Param("idBloc") Long idBloc, @Param("typeC") TypeChambre typeC);
+    Chambre findByReservations_IdReservation(String idReservation);
 }
 
