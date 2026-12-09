@@ -1,11 +1,15 @@
 package com.esprim.gestion_foyer.controller;
 
+import com.esprim.gestion_foyer.dto.EtudiantRequestDto;
+import com.esprim.gestion_foyer.dto.EtudiantResponseDto;
 import com.esprim.gestion_foyer.entities.Etudiant;
 import com.esprim.gestion_foyer.service.IEtudiantService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
@@ -24,19 +28,19 @@ public class EtudiantRestController {
         return etudiantService.retrieveAllEtudiants();
     }
 
-    @Operation(description = "récupérer un étudiant par son id")
+    //@Operation(description = "récupérer un étudiant par son id")
     // http://localhost:8085/foyer/etudiant/retrieve-etudiant/1
-    @GetMapping("/retrieve-etudiant/{etudiant-id}")
-    public Etudiant retrieveEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
-        return etudiantService.retrieveEtudiant(etudiantId);
-    }
+    //@GetMapping("/retrieve-etudiant/{etudiant-id}")
+    //public Etudiant retrieveEtudiant(@PathVariable("etudiant-id") Long etudiantId) {
+      //  return etudiantService.retrieveEtudiant(etudiantId);
+    //}
 
-    @Operation(description = "ajouter un étudiant")
+    //@Operation(description = "ajouter un étudiant")
     // http://localhost:8085/foyer/etudiant/add-etudiant
-    @PostMapping("/add-etudiant")
-    public Etudiant addEtudiant(@RequestBody Etudiant e) {
-        return etudiantService.addEtudiant(e);
-    }
+    //@PostMapping("/add-etudiant")
+    //public Etudiant addEtudiant(@RequestBody Etudiant e) {
+      //  return etudiantService.addEtudiant(e);
+    //}
 
     @Operation(description = "supprimer un étudiant par son id")
     // http://localhost:8085/foyer/etudiant/remove-etudiant/1
@@ -66,5 +70,15 @@ public class EtudiantRestController {
             @RequestParam("start") @DateTimeFormat(pattern = "yyyy-MM-dd") Date start,
             @RequestParam("end") @DateTimeFormat(pattern = "yyyy-MM-dd") Date end) {
         return etudiantService.retrieveEtudiantsByDateNaissance(start, end);
+    }
+    @GetMapping("/retrieve-etudiant/{etudiant-id}")
+    public EtudiantResponseDto retrieveEtudiant(@PathVariable("etudiant-id") Long  etudiantId) {
+        return etudiantService.retrieveEtudiant(etudiantId);
+    }
+    @PostMapping("/add-etudiant")
+    @ResponseStatus(HttpStatus.CREATED)
+    public EtudiantResponseDto addEtudiant(@Valid @RequestBody EtudiantRequestDto
+                                                   dto) {
+        return etudiantService.addEtudiant(dto);
     }
 }
