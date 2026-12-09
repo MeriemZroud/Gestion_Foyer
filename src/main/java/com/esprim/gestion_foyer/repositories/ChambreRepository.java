@@ -14,7 +14,7 @@ import java.util.List;
 public interface ChambreRepository extends JpaRepository<Chambre, Long> {
     List<Chambre> findAllByNumeroChambre(Long numeroChambre);
     List<Chambre> findByNumeroChambreIn(List<Long> numChambres);
-
+    long countByTypeC(TypeChambre typeC);
 
 
     @Query("SELECT c FROM Chambre c " +
