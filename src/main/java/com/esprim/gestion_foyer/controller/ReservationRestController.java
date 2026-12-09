@@ -64,4 +64,10 @@ public class ReservationRestController {
     public List<ReservationResponseDto> getReservationsByCin(@PathVariable("cinEtudiant") Long cinEtudiant) {
         return reservationService.retrieveReservationsByCin(cinEtudiant);
     }
+    @Operation(description = "récupérer toutes les réservations de la base de données")
+// http://localhost:8085/tpfoyer/reservation/retrieve-all-reservations
+    @GetMapping("/retrieve-all-reservations")
+    public List<ReservationResponseDto> getReservations() {
+        return reservationService.retrieveAllReservations();
+    }
 }
