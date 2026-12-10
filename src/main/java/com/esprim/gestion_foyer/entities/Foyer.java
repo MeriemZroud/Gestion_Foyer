@@ -1,5 +1,6 @@
 package com.esprim.gestion_foyer.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,6 +22,7 @@ public class Foyer implements Serializable {
     @OneToOne(mappedBy = "foyer")
     private Universite universite;
     @OneToMany(mappedBy = "foyer", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties("blocs")
     private List<Bloc> blocs;
 
 
