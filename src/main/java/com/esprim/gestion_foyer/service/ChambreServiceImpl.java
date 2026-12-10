@@ -1,10 +1,10 @@
 package com.esprim.gestion_foyer.service;
 
-import com.esprim.gestion_foyer.entities.Bloc;
-import com.esprim.gestion_foyer.entities.Chambre;
+import com.esprim.gestion_foyer.entities.*;
 import com.esprim.gestion_foyer.repositories.BlocRepository;
 import com.esprim.gestion_foyer.repositories.ChambreRepository;
 
+import com.esprim.gestion_foyer.repositories.UniversiteRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,8 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
 import java.util.List;
-import com.esprim.gestion_foyer.entities.Reservation;
-import com.esprim.gestion_foyer.entities.TypeChambre;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import java.time.LocalDate;
@@ -24,6 +23,8 @@ public class ChambreServiceImpl implements IChambreService {
     private ChambreRepository chambreRepository;
     @Autowired
     private BlocRepository blocRepository;
+    @Autowired
+    private UniversiteRepository universiteRepository;
     @Override
     public List<Chambre> retrieveAllChambres() {
         return chambreRepository.findAll();
@@ -127,4 +128,31 @@ public class ChambreServiceImpl implements IChambreService {
         return debut + "-" + (debut + 1);
     }
 
+    @Override
+    public List<Chambre> getChambresParBlocEtType(long idBloc, TypeChambre typeC) {
+        return chambreRepository.getChambreParBlocEtType(idBloc, typeC);          // JPQL
+    }
+
+    @Override
+    public List<Chambre> getChambresParBlocEtTypeKeywords(long idBloc, TypeChambre typeC) {
+        return chambreRepository.findByBlocIdBlocAndTypeC(idBloc, typeC);         // Keywords
+    }
+
+    @Override
+    public List<Chambre> getChambresNonReserveParNomUniversiteEtTypeChambre(String nomUniversite, TypeChambre type) {
+        return chambreRepository.chambresNonReservees(nomUniversite, type, anneeUniversitaireCourante());
+    }
+
+    // Partie 6 : Scheduler, toutes les 5 minutes
+    @Override
+    @Transactional
+    @Scheduled(cron = "0 */5 * * * *")
+    public void afficherChambresNonReserveesToutesUniversites() {
+        String annee = anneeUniversitaireCourante();
+        for (Universite u : universiteRepository.findAll()) {
+            List<Chambre> libres = chambreRepository.chambresNonReserveesParUniversite(u.getNomUniversite(), annee);
+            log.info("Universite {} : {} chambre(s) non reservee(s) pour {}", u.getNomUniversite(), libres.size(), annee);
+            libres.forEach(c -> log.info("   Chambre {} ({})", c.getNumeroChambre(), c.getTypeC()));
+        }
+    }
 }

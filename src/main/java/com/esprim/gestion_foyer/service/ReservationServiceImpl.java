@@ -1,6 +1,7 @@
 package com.esprim.gestion_foyer.service;
 
 import com.esprim.gestion_foyer.entities.*;
+import com.esprim.gestion_foyer.mapper.EtudiantMapper;
 import com.esprim.gestion_foyer.repositories.BlocRepository;
 import com.esprim.gestion_foyer.repositories.EtudiantRepository;
 import com.esprim.gestion_foyer.repositories.ReservationRepository;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import static com.esprim.gestion_foyer.entities.TypeChambre.SIMPLE;
@@ -29,6 +31,7 @@ public class ReservationServiceImpl implements IReservationService {
     private ChambreRepository chambreRepository;
     @Autowired
     private ReservationMapper reservationMapper;
+
     //@Override
     //public List<Reservation> retrieveAllReservations() {
       //  return reservationRepository.findAll();
@@ -131,5 +134,33 @@ public class ReservationServiceImpl implements IReservationService {
     private ReservationResponseDto toDto(Reservation r) {
         Chambre chambre = chambreRepository.findByReservations_IdReservation(r.getIdReservation());
         return reservationMapper.toDto(r, chambre);
+    }
+    @Override
+    @Transactional
+    public Reservation annulerReservation(Long cinEtudiant) {
+        String annee = calculerAnneeUniversitaire(LocalDate.now());
+        Reservation reservation = reservationRepository.findByEtudiantsCin(cinEtudiant).stream()
+                .filter(r -> r.isEstValide() && annee.equals(r.getAnneeUniversitaire()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Aucune réservation valide pour le CIN " + cinEtudiant));
+
+        // désaffecter l'étudiant
+        reservation.getEtudiants().removeIf(e -> cinEtudiant.equals(e.getCin()));
+
+        // plus personne dans la chambre : réservation annulée et chambre libérée
+        if (reservation.getEtudiants().isEmpty()) {
+            reservation.setEstValide(false);
+            Chambre chambre = chambreRepository.findByReservations_IdReservation(reservation.getIdReservation());
+            if (chambre != null) {
+                chambre.getReservations().remove(reservation);
+            }
+        }
+        return reservation;
+    }
+
+    @Override
+    public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite) {
+        String annee = calculerAnneeUniversitaire(new java.sql.Date(anneeUniversite.getTime()).toLocalDate());
+        return reservationRepository.reservationsParAnneeEtUniversite(annee, nomUniversite);
     }
 }

@@ -5,8 +5,10 @@ import com.esprim.gestion_foyer.service.IReservationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Date;
 import java.util.List;
 import com.esprim.gestion_foyer.dto.ReservationResponseDto;
 @Tag(name = "Gestion Reservation")
@@ -69,5 +71,19 @@ public class ReservationRestController {
     @GetMapping("/retrieve-all-reservations")
     public List<ReservationResponseDto> getReservations() {
         return reservationService.retrieveAllReservations();
+    }
+    @Operation(description = "annuler la réservation d'un étudiant par son CIN")
+    @PutMapping("/annuler-reservation/{cinEtudiant}")
+    public Reservation annulerReservation(@PathVariable("cinEtudiant") Long cinEtudiant) {
+        return reservationService.annulerReservation(cinEtudiant);
+    }
+
+    @Operation(description = "réservations d'une année universitaire pour une université")
+// .../reservation/reservations-par-annee?date=2026-10-01&nomUniversite=ESPRIT
+    @GetMapping("/reservations-par-annee")
+    public List<Reservation> getReservationParAnnee(
+            @RequestParam("date") @DateTimeFormat(pattern = "yyyy-MM-dd") Date date,
+            @RequestParam("nomUniversite") String nomUniversite) {
+        return reservationService.getReservationParAnneeUniversitaireEtNomUniversite(date, nomUniversite);
     }
 }

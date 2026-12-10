@@ -25,5 +25,19 @@ public interface ChambreRepository extends JpaRepository<Chambre, Long> {
     @Query("SELECT c FROM Chambre c WHERE c.bloc.idBloc = :idBloc AND c.typeC = :typeC")
     List<Chambre> getChambreParBlocEtType(@Param("idBloc") Long idBloc, @Param("typeC") TypeChambre typeC);
     Chambre findByReservations_IdReservation(String idReservation);
+
+    // Solution 2 (Keywords) ; la solution 1 (JPQL) existe déjà : getChambreParBlocEtType
+    List<Chambre> findByBlocIdBlocAndTypeC(Long idBloc, TypeChambre typeC);
+
+    @Query("SELECT c FROM Chambre c WHERE c.bloc.foyer.universite.nomUniversite = :nom " +
+            "AND c.typeC = :type AND NOT EXISTS " +
+            "(SELECT r FROM c.reservations r WHERE r.anneeUniversitaire = :annee AND r.estValide = true)")
+    List<Chambre> chambresNonReservees(@Param("nom") String nom, @Param("type") TypeChambre type,
+                                       @Param("annee") String annee);
+
+    @Query("SELECT c FROM Chambre c WHERE c.bloc.foyer.universite.nomUniversite = :nom " +
+            "AND NOT EXISTS " +
+            "(SELECT r FROM c.reservations r WHERE r.anneeUniversitaire = :annee AND r.estValide = true)")
+    List<Chambre> chambresNonReserveesParUniversite(@Param("nom") String nom, @Param("annee") String annee);
 }
 

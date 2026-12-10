@@ -60,6 +60,6 @@ public class UniversiteRestController {
     @PutMapping("/desaffecterfoyer/{idUniversite}")
     public Universite desaffecterFoyerAUniversite(@PathVariable("idUniversite") Long idUniversite) {
         Universite universite = universiteService.retrieveUniversite(idUniversite);
-        return universite;
+        return universiteService.desaffecterFoyerAUniversite(idUniversite);
     }
 }

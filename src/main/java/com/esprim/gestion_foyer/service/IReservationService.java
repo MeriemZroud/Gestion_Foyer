@@ -3,6 +3,7 @@ package com.esprim.gestion_foyer.service;
 import com.esprim.gestion_foyer.dto.ReservationResponseDto;
 import com.esprim.gestion_foyer.entities.Reservation;
 
+import java.util.Date;
 import java.util.List;
 
 public interface IReservationService {
@@ -14,4 +15,6 @@ public interface IReservationService {
      Reservation ajouterReservation(Long idBloc , Long cinEtudiant);
     public List<ReservationResponseDto> retrieveAllReservations();
     List<ReservationResponseDto> retrieveReservationsByCin(Long cinEtudiant);
+ Reservation annulerReservation(Long cinEtudiant);
+ List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite);
 }

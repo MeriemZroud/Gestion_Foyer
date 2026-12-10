@@ -1,6 +1,7 @@
 package com.esprim.gestion_foyer.controller;
 
 import com.esprim.gestion_foyer.entities.Chambre;
+import com.esprim.gestion_foyer.entities.TypeChambre;
 import com.esprim.gestion_foyer.service.IChambreService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -53,5 +54,25 @@ public class ChambreRestController {
     @GetMapping("/getCambresParNomUniversite/{nomUniverite}")
     public List<Chambre> getChambresParNomUniversite(@PathVariable("nomUniverite") String nomUniversite) {
         return chambreService.getChambresParNomUniversite(nomUniversite);
+    }
+    @Operation(description = "chambres d'un bloc selon le type (JPQL)")
+    @GetMapping("/getChambresParBlocEtType/{idBloc}/{type}")
+    public List<Chambre> getChambresParBlocEtType(@PathVariable("idBloc") Long idBloc,
+                                                  @PathVariable("type") TypeChambre type) {
+        return chambreService.getChambresParBlocEtType(idBloc, type);
+    }
+
+    @Operation(description = "chambres d'un bloc selon le type (Keywords)")
+    @GetMapping("/getChambresParBlocEtTypeKeywords/{idBloc}/{type}")
+    public List<Chambre> getChambresParBlocEtTypeKeywords(@PathVariable("idBloc") Long idBloc,
+                                                          @PathVariable("type") TypeChambre type) {
+        return chambreService.getChambresParBlocEtTypeKeywords(idBloc, type);
+    }
+
+    @Operation(description = "chambres non réservées par université et type, année en cours")
+    @GetMapping("/getChambresNonReserve/{nomUniversite}/{type}")
+    public List<Chambre> getChambresNonReserve(@PathVariable("nomUniversite") String nomUniversite,
+                                               @PathVariable("type") TypeChambre type) {
+        return chambreService.getChambresNonReserveParNomUniversiteEtTypeChambre(nomUniversite, type);
     }
 }
