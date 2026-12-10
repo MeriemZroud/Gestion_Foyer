@@ -58,42 +58,42 @@ public class ReservationServiceImpl implements IReservationService {
     }
 
 
-    @Override
-    @Transactional
-    public Reservation ajouterReservation(Long idBloc, Long cinEtudiant) {
-        Bloc bloc = blocRepository.findById(idBloc)
-                .orElseThrow(() -> new IllegalArgumentException("Bloc introuvable : " + idBloc));
-        Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant);
-        if (etudiant == null) {
-            throw new IllegalStateException("Etudiant introuvable : " + cinEtudiant);
-        }
-        String annee = calculerAnneeUniversitaire(LocalDate.now());
+    //@Override
+    //@Transactional
+    //public Reservation ajouterReservation(Long idBloc, Long cinEtudiant) {
+        //Bloc bloc = blocRepository.findById(idBloc)
+          //      .orElseThrow(() -> new IllegalArgumentException("Bloc introuvable : " + idBloc));
+        //Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant);
+        //if (etudiant == null) {
+          //  throw new IllegalStateException("Etudiant introuvable : " + cinEtudiant);
+        //}
+        //String annee = calculerAnneeUniversitaire(LocalDate.now());
 
-        for (Chambre c : bloc.getChambres()) {
-            for (Reservation r : c.getReservations()) {
-                if (r.getAnneeUniversitaire().equals(annee) && r.getEtudiants().contains(etudiant)) {
-                    throw new IllegalStateException("L'etudiant a deja une reservation dans ce bloc cette annee");
-                }
-            }
-        }
+        //for (Chambre c : bloc.getChambres()) {
+            //for (Reservation r : c.getReservations()) {
+                //if (r.getAnneeUniversitaire().equals(annee) && r.getEtudiants().contains(etudiant)) {
+              //      throw new IllegalStateException("L'etudiant a deja une reservation dans ce bloc cette annee");
+            //    }
+          //  }
+        //}
 
-        Chambre chambre = bloc.getChambres().stream()
-                .filter(c -> nombreEtudiants(c, annee) < capacite(c.getTypeC()))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Aucune chambre disponible dans ce bloc"));
+       // Chambre chambre = bloc.getChambres().stream()
+              //  .filter(c -> nombreEtudiants(c, annee) < capacite(c.getTypeC()))
+            //    .findFirst()
+          //      .orElseThrow(() -> new IllegalStateException("Aucune chambre disponible dans ce bloc"));
 
         // une reservation par chambre et par annee
-        String idReservation = annee + "-" + bloc.getNomBloc() + "-" + chambre.getNumeroChambre();
-        Reservation reservation = reservationRepository.findById(idReservation).orElse(null);
+        //String idReservation = annee + "-" + bloc.getNomBloc() + "-" + chambre.getNumeroChambre();
+        //Reservation reservation = reservationRepository.findById(idReservation).orElse(null);
 
-        if (reservation == null) {
-            reservation = new Reservation(idReservation, annee, true, new ArrayList<>());
-            reservation = reservationRepository.save(reservation);
-            chambre.getReservations().add(reservation);
-        }
-        reservation.getEtudiants().add(etudiant);
-        return reservation;
-    }
+        //if (reservation == null) {
+           // reservation = new Reservation(idReservation, annee, true, new ArrayList<>());
+           // reservation = reservationRepository.save(reservation);
+          //  chambre.getReservations().add(reservation);
+        //}
+       // reservation.getEtudiants().add(etudiant);
+     //   return reservation;
+   // }
 
     private long nombreEtudiants(Chambre chambre, String annee) {
         return chambre.getReservations().stream()
@@ -137,6 +137,51 @@ public class ReservationServiceImpl implements IReservationService {
     }
     @Override
     @Transactional
+    public Reservation ajouterReservation(Long idBloc, Long cinEtudiant) {
+        Bloc bloc = blocRepository.findById(idBloc)
+                .orElseThrow(() -> new IllegalArgumentException("Bloc introuvable : " + idBloc));
+        Etudiant etudiant = etudiantRepository.findByCin(cinEtudiant);
+        if (etudiant == null) {
+            throw new IllegalStateException("Etudiant introuvable : " + cinEtudiant);
+        }
+        String annee = calculerAnneeUniversitaire(LocalDate.now());
+
+        for (Chambre c : bloc.getChambres()) {
+            for (Reservation r : c.getReservations()) {
+                if (r.getAnneeUniversitaire().equals(annee) && r.getEtudiants().contains(etudiant)) {
+                    throw new IllegalStateException("L'etudiant a deja une reservation dans ce bloc cette annee");
+                }
+            }
+        }
+
+        Chambre chambre = bloc.getChambres().stream()
+                .filter(c -> nombreEtudiants(c, annee) < capacite(c.getTypeC()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Aucune chambre disponible dans ce bloc"));
+
+        // numReservation : numChambre-nomBloc-anneeUniversitaire
+        String idReservation = chambre.getNumeroChambre() + "-" + bloc.getNomBloc() + "-" + annee;
+        Reservation reservation = reservationRepository.findById(idReservation).orElse(null);
+
+        if (reservation == null) {
+            reservation = new Reservation(idReservation, annee, true, new ArrayList<>());
+            reservation = reservationRepository.save(reservation);
+            chambre.getReservations().add(reservation);
+        } else if (!reservation.isEstValide()) {
+            // réservation annulée auparavant : on la réactive
+            reservation.setEstValide(true);
+            chambre.getReservations().add(reservation);
+        }
+        reservation.getEtudiants().add(etudiant);
+        return reservation;
+    }
+    @Override
+    public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite) {
+        String annee = calculerAnneeUniversitaire(new java.sql.Date(anneeUniversite.getTime()).toLocalDate());
+        return reservationRepository.reservationsParAnneeEtUniversite(annee, nomUniversite);
+    }
+    @Override
+    @Transactional
     public Reservation annulerReservation(Long cinEtudiant) {
         String annee = calculerAnneeUniversitaire(LocalDate.now());
         Reservation reservation = reservationRepository.findByEtudiantsCin(cinEtudiant).stream()
@@ -156,11 +201,5 @@ public class ReservationServiceImpl implements IReservationService {
             }
         }
         return reservation;
-    }
-
-    @Override
-    public List<Reservation> getReservationParAnneeUniversitaireEtNomUniversite(Date anneeUniversite, String nomUniversite) {
-        String annee = calculerAnneeUniversitaire(new java.sql.Date(anneeUniversite.getTime()).toLocalDate());
-        return reservationRepository.reservationsParAnneeEtUniversite(annee, nomUniversite);
     }
 }
